@@ -21,7 +21,8 @@ python train.py
 Два терминала нужно (один для запуса бекенда, второй для фронта):
 Терминал 1:
 ``` bash
-cd src python app.py
+cd src 
+python app.py
 ```
 Терминал 2:
 ```bash 

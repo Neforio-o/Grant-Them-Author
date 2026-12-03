@@ -3,5 +3,3 @@ __pycache__/
 artifacts/
 data/
 frontend/node_modules/
-frontend/public/
-frontend/src/

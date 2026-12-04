@@ -16,13 +16,13 @@ OOV_IDF = 3.0
 os.makedirs(ARTIFACTS, exist_ok=True)
 random.seed(42)
 
-# 1. Загрузка и токенизация
+# Загрузка и токенизация
 df = pd.read_csv(DATA_CSV).dropna(subset=["lyrics"]).reset_index(drop=True)
 assert (df["id"].values == np.arange(len(df))).all(), "id не совпадают с индексами!"
 tokenized = [tokenize(t) for t in tqdm(df["lyrics"], desc="Токенизация")]
 texts = [" ".join(toks) for toks in tokenized]
 
-# 2. Обучение FastText
+# Обучение FastText
 corpus_path = os.path.join(ARTIFACTS, "corpus.txt")
 with open(corpus_path, "w", encoding="utf-8") as f:
     f.write("\n".join(texts) + "\n")
@@ -34,7 +34,7 @@ ft = fasttext.train_unsupervised(
 ft.save_model(os.path.join(ARTIFACTS, "fasttext.bin"))
 os.remove(corpus_path)  # временный файл больше не нужен
 
-# 3. Обучение TF-IDF (униграммы + биграммы)
+# Обучение TF-IDF (униграммы + биграммы)
 vectorizer = TfidfVectorizer(
     token_pattern=r"\S+", ngram_range=(1, 2), min_df=2,
     max_features=300_000, sublinear_tf=True, smooth_idf=True, dtype=np.float32,
@@ -45,7 +45,7 @@ idf_dict = {
     if " " not in t
 }
 
-# 4. Сборка векторов песен
+# Сборка векторов песен
 doc_vectors = np.zeros((len(df), DIM), dtype=np.float32)
 for i, toks in enumerate(tqdm(tokenized, desc="Векторы песен")):
     doc_vectors[i] = make_ft_vector(toks, ft, idf_dict, OOV_IDF, DIM)
@@ -63,7 +63,7 @@ index_data = {
 }
 joblib.dump(index_data, index_path)
 
-# 5. Генерация тестовых запросов (exact, typo, missing)
+# Генерация тестовых запросов (exact, typo, missing)
 def make_queries(sample_df):
     qs = []
     for _, row in sample_df.iterrows():
@@ -91,7 +91,7 @@ queries = make_queries(df.sample(n=1500, random_state=42))
 split = int(0.2 * len(queries))
 val_q, test_q = queries[:split], queries[split:]
 
-# 6. Оценка и подбор alpha на val
+# Оценка и подбор alpha на val
 def evaluate(engine, qs, k=5):
     rr, h1, hk = [], 0, 0
     for q in qs:
